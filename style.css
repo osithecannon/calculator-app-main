@@ -1,0 +1,278 @@
+:root,
+[data-theme="1"] {
+    --bg-main: hsl(222, 26%, 31%);
+    --bg-keypad: hsl(223, 31%, 20%);
+    --bg-screen: hsl(224, 36%, 15%);
+
+    --key-primary-bg: hsl(30, 25%, 89%);
+    --key-primary-shadow: hsl(28, 16%, 65%);
+    --key-primary-hover: hsl(0, 0%, 100%);
+    --key-primary-text: hsl(221, 14%, 31%);
+
+    --key-secondary-bg: hsl(225, 21%, 49%);
+    --key-secondary-shadow: hsl(224, 28%, 25%);
+    --key-secondary-hover: hsl(225, 51%, 76%);
+    --key-secondary-text: hsl(0, 0%, 100%);
+
+    --key-accent-bg: hsl(6, 63%, 50%);
+    --key-accent-shadow: hsl(6, 70%, 34%);
+    --key-accent-hover: hsl(6, 93%, 67%);
+    --key-accent-text: hsl(0, 0%, 100%);
+
+    --text-header: hsl(0, 0%, 100%);
+    --text-screen: hsl(0, 0%, 100%);
+}
+
+[data-theme="2"] {
+    --bg-main: hsl(0, 0%, 90%);
+    --bg-keypad: hsl(0, 5%, 81%);
+    --bg-screen: hsl(0, 0%, 93%);
+
+    --key-primary-bg: hsl(45, 7%, 89%);
+    --key-primary-shadow: hsl(35, 11%, 61%);
+    --key-primary-hover: hsl(0, 0%, 100%);
+    --key-primary-text: hsl(60, 10%, 19%);
+
+    --key-secondary-bg: hsl(185, 42%, 37%);
+    --key-secondary-shadow: hsl(185, 58%, 25%);
+    --key-secondary-hover: hsl(185, 41%, 56%);
+    --key-secondary-text: hsl(0, 0%, 100%);
+
+    --key-accent-bg: hsl(25, 98%, 40%);
+    --key-accent-shadow: hsl(25, 99%, 27%);
+    --key-accent-hover: hsl(25, 100%, 61%);
+    --key-accent-text: hsl(0, 0%, 100%);
+
+    --text-header: hsl(60, 10%, 19%);
+    --text-screen: hsl(60, 10%, 19%);
+}
+
+[data-theme="3"] {
+    --bg-main: hsl(268, 75%, 9%);
+    --bg-keypad: hsl(268, 71%, 12%);
+    --bg-screen: hsl(268, 71%, 12%);
+
+    --key-primary-bg: hsl(268, 47%, 21%);
+    --key-primary-shadow: hsl(290, 70%, 36%);
+    --key-primary-hover: hsl(268, 54%, 44%);
+    --key-primary-text: hsl(52, 100%, 62%);
+
+    --key-secondary-bg: hsl(281, 89%, 26%);
+    --key-secondary-shadow: hsl(285, 91%, 52%);
+    --key-secondary-hover: hsl(280, 56%, 44%);
+    --key-secondary-text: hsl(0, 0%, 100%);
+
+    --key-accent-bg: hsl(176, 100%, 44%);
+    --key-accent-shadow: hsl(177, 92%, 70%);
+    --key-accent-hover: hsl(177, 100%, 79%);
+    --key-accent-text: hsl(198, 20%, 13%);
+
+    --text-header: hsl(52, 100%, 62%);
+    --text-screen: hsl(52, 100%, 62%);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "League Spartan", sans-serif;
+    font-weight: 700;
+    background-color: var(--bg-main);
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    transition: background-color 0.2s ease;
+}
+
+.calculator {
+    width: 100%;
+    max-width: 33.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.calc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    color: var(--text-header);
+}
+
+.logo {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.theme-switcher {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.625rem;
+}
+
+.theme-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08rem;
+    margin-bottom: 0.35rem;
+}
+
+.toggle-wrapper {
+    width: 4.5rem;
+}
+
+.toggle-numbers {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5rem 0.3rem;
+    font-size: 0.75rem;
+}
+
+.toggle-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 1.625rem;
+    background-color: var(--bg-keypad);
+    border-radius: 999px;
+    padding: 0.3125rem;
+}
+
+.toggle-track input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toggle-track label {
+    cursor: pointer;
+    z-index: 2;
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 0.3125rem;
+    left: 0.3125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background-color: var(--key-accent-bg);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    pointer-events: none;
+}
+
+#theme-1:checked ~ .toggle-thumb {
+    transform: translateX(0);
+}
+
+#theme-2:checked ~ .toggle-thumb {
+    transform: translateX(1.4375rem);
+}
+
+#theme-3:checked ~ .toggle-thumb {
+    transform: translateX(2.875rem);
+}
+
+.calc-screen {
+    background-color: var(--bg-screen);
+    color: var(--text-screen);
+    border-radius: 0.625rem;
+    padding: 2.25rem 2rem 1.75rem;
+    text-align: right;
+    overflow-x: auto;
+}
+
+.screen-value {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+    .screen-value {
+        font-size: 56px;
+    }
+}
+
+.calc-keypad {
+    background-color: var(--bg-keypad);
+    border-radius: 0.625rem;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+@media (min-width: 600px) {
+    .calc-keypad {
+        padding: 2rem;
+        gap: 1.5rem;
+    }
+}
+
+.key {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    height: 4rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    background-color: var(--key-primary-bg);
+    color: var(--key-primary-text);
+    box-shadow: 0 4px 0 var(--key-primary-shadow);
+    transition: background-color 0.12s ease, transform 0.06s ease;
+    user-select: none;
+}
+
+@media (min-width: 600px) {
+    .key {
+        font-size: 40px;
+    }
+}
+
+.key:hover {
+    background-color: var(--key-primary-hover);
+}
+
+.key:active {
+    transform: translateY(2px);
+}
+
+.key--secondary {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    background-color: var(--key-secondary-bg);
+    color: var(--key-secondary-text);
+    box-shadow: 0 4px 0 var(--key-secondary-shadow);
+}
+
+.key--secondary:hover {
+    background-color: var(--key-secondary-hover);
+}
+
+.key--accent {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    background-color: var(--key-accent-bg);
+    color: var(--key-accent-text);
+    box-shadow: 0 4px 0 var(--key-accent-shadow);
+}
+
+.key--accent:hover {
+    background-color: var(--key-accent-hover);
+}
+
+@media (min-width: 600px) {
+    .key--secondary,
+    .key--accent {
+        font-size: 28px;
+    }
+}
+
+.key--span-2 {
+    grid-column: span 2;
+}

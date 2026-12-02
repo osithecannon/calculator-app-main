@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Calculator app</title>
+  <!-- <link rel="preconnect" href="https//fonts.googleapis.com" />
+  <link rel="preconnect" href="https//fonts.gstatic.com" crossorigin /> -->
+
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+
+
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    .attribution { font-size: 0.6875rem; text-align: center; }
+    .attribution a { color: hsl(228, 45%, 44%); }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <header class="calc-header">
+      <h1 class="logo">calc</h1>
+      <div class="theme-switcher">
+        <span class="theme-label">THEME</span>
+        <div class="toggle-wrapper">
+          <div class="toggle-numbers" aria-hidden="true">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+          </div>
+          <div class="toggle-track" role="radiogroup" aria-label="Color Theme">
+            <input type="radio" name="theme" id="theme-1" value="1" checked />
+            <label for="theme-1" aria-label="Theme 1"></label>
+
+            <input type="radio" name="theme" id="theme-2" value="2" checked />
+            <label for="theme-2" aria-label="Theme-2"></label>
+
+            <input type="radio" name="theme" id="theme-3" value="3" checked />
+            <label for="theme-3" aria-label="Theme-3"></label>
+
+            <span class="toggle-thumb"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="calc-screen" aria-live="polite">
+      <div id="display" class="screen-value">0</div>
+    </section>
+
+    <section class="calc-keypad">
+      <button type="button" class="key" data-digit="7">7</button>
+      <button type="button" class="key" data-digit="8">8</button>
+      <button type="button" class="key" data-digit="9">9</button>
+      <button type="button" class="key key--secondary" data-action="delete">DEL</button>
+
+      <button type="button" class="key" data-digit="4">4</button>
+      <button type="button" class="key" data-digit="5">5</button>
+      <button type="button" class="key" data-digit="6">6</button>
+      <button type="button" class="key" data-operator="+">+</button>
+
+      <button type="button" class="key" data-digit="1">1</button>
+      <button type="button" class="key" data-digit="2">2</button>
+      <button type="button" class="key" data-digit="3">3</button>
+      <button type="button" class="key " data-operator="-">-</button>
+
+      <button type="button" class="key" data-action="decimal">.</button>
+      <button type="button" class="key" data-digit="0">0</button>
+      <button type="button" class="key" data-operator="/">/</button>
+      <button type="button" class="key" data-operator="*">x</button>
+
+      <button type="button" class="key key--secondary key--span-2" data-action="reset">RESET</button>
+      <button type="button" class="key key--accent key--span-2" data-action="equals">=</button>
+    </section>
+  </main>
+
+  <script>
+    const displayEl = document.getElementById("display");
+    const keypadEl = document.querySelector(".calc-keypad");
+    const themeRadios = document.querySelectorAll('input[name="theme"]');
+
+    function applyTheme(themeNumber) {
+      document.documentElement.setAttribute("data-theme", themeNumber);
+      localStorage.setItem("calc-theme", themeNumber);
+      const matchingRadio = document.getElementById(`theme-${themeNumber}`);
+      if (matchingRadio) matchingRadio.checked = true;
+    }
+
+    const savedTheme = localStorage.getItem("calc-theme") || "1";
+    applyTheme(savedTheme);
+
+    themeRadios.forEach((radio) => {
+      radio.addEventListener("change", (e) => applyTheme(e.target.value));
+    });
+
+    const state = {
+      currentInput: "0",
+      previousValue: null,
+      operator: null,
+      resetNext: false,
+      isError: false,
+    };
+
+    function formatDisplay(rawValue) {
+      if (state.isError) return rawValue;
+
+      const isNegative = rawValue.startsWith("-");
+      const unsigned = isNegative ? rawValue.slice(1) : rawValue;
+      const [integerPart, decimalPart] = unsigned.split(".");
+
+      const formattedInt = Number(integerPart || "0").toLocaleString("en-US");
+      const sign = isNegative ? "-" : "";
+
+      return decimalPart !== undefined
+        ? `${sign}${formattedInt}.${decimalPart}`
+        : `${sign}${formattedInt}`;
+    }
+
+    function updateScreen() {
+      display.textContent = formatDisplay(state.currentInput);
+    }
+
+    function resetCalculator() {
+      state.currentInput = "0";
+      state.previousValue = null;
+      state.operator = null;
+      state.resetNext = false;
+      state.isError = false;
+      updateScreen();
+    }    
+
+    function inputDigit(digit) {
+      if (state.isError) resetCalculator();
+
+      if (state.resetNext) {
+        state.currentInput = digit;
+        state.resetNext = false;
+      } else {
+        state.currentInput = 
+        state.currentInput === "0" ? digit : state.currentInput + digit;
+      }
+      updateScreen();
+    }
+
+    function calculate(a, b, op) {
+      switch(op) {
+        case "+": 
+          return a + b;
+        case "-": 
+          return a - b;
+        case "*": 
+          return a * b;
+        case "/":
+          if (b ===0) return null;
+          return a / b;
+        default: return b;
+      }
+    }
+
+    function chooseOperator(nextOperator) {
+      if (state.isError) return;
+      
+      const inputValue = parseFloat(state.currentInput);
+
+      if (state.operator && state.resetNext) {
+        state.operator = nextOperator;
+        return;
+      }
+
+      if (state.previousValue === null) {
+        state.previousValue = inputValue;
+      } else if (state.operator) {
+        const result = calculate(state.previousValue, inputValue, state.operator);
+        if (result === null) {
+          state.isError = true;
+          state.currentInput = "Cannot divide by 0";
+          updateScreen();
+          return;
+        }
+        const rounded = Number(result.toPrecision(12));
+        state.previousValue = rounded;
+        state.currentInput = String(rounded);
+        updateScreen();
+      }
+
+      state.operator = nextOperator;
+      state.resetNext = true;
+    }
+
+    function deleteLast() {
+      if (state.isError) {
+        resetCalculator();
+        return;
+      }
+
+      if (state.resetNext) return;
+
+      if (state.currentInput.length > 1) {
+        state.currentInput = state.currentInput.slice(0, -1);
+        if(state.currentInput === "-") {
+          state.currentInput = "0";
+        }
+      } else {
+        state.currentInput = "0";
+      }
+
+      updateScreen();
+    }
+
+    function inputDecimal() {
+      if (state.isError) {
+        resetCalculator();
+      }
+
+      if (state.resetNext) {
+        state.currentInput = "0";
+        state.resetNext = false;
+        updateScreen();
+        return;
+      }
+
+      if(!state.currentInput.includes(".")) {
+        state.currentInput += ".";
+        updateScreen();
+      }
+    }
+
+    function evaluate() {
+      if (state.isError || state.operator === null || state.resetNext) return;
+
+      const inputValue = parseFloat(state.currentInput);
+      const result = calculate(state.previousValue, inputValue, state.operator);
+
+      if (result === null) {
+        state.isError = true;
+        state.currentInput = "Cannot divide by 0";
+      } else {
+        const rounded = Number(result.toPrecision(12));
+        state.previousValue = rounded;
+        state.currentInput = String(rounded);
+      }
+
+      state.previousValue = null;
+      state.operator = null;
+      state.resetNext = true;
+      updateScreen()
+    }
+
+    keypadEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      if (btn.dataset.digit) inputDigit(btn.dataset.digit);
+      else if (btn.dataset.operator) chooseOperator(btn.dataset.operator);
+      else if (btn.dataset.action === "decimal") inputDecimal();
+      else if (btn.dataset.action === "delete") deleteLast();
+      else if (btn.dataset.action === "reset") resetCalculator();
+      else if (btn.dataset.action === "equals") evaluate();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key >= "0" && e.key <= "9") inputDigit(e.key);
+      else if (e.key === ".") inputDecimal();
+      else if (["+", "-", "*", "/"].includes(e.key)) chooseOperator(e.key);
+      else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        evaluate();
+      } else if (e.key === "Backspace") deleteLast();
+      else if (e.key === "Escape") resetCalculator();
+    });
+  </script>
+
+  
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
+    Coded by <a href="#">James Jeffrey</a>.
+  </footer>
+</body>
+</html>
